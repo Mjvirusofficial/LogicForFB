@@ -1,0 +1,106 @@
+
+Frontend Logic:- 
+
+
+
+import axios from 'axios';
+import React from 'react'
+
+const url = 'http://localhost:5000/todos'
+
+const getAllTodo = async (setTodo) => {
+    const data = await axios.get(url)
+    setTodo(data.data)
+}
+
+
+const saveTodo = async (text, SetText, setTodo) => {
+    await axios.post(`${url}/save`, { text })
+    SetText('')
+    getAllTodo(setTodo)
+}
+
+
+const deleteTodo = async (id, setTodo) => {
+    await axios.delete(`${url}/delete/${id}`)
+    getAllTodo(setTodo)
+
+}
+
+
+const updateTodo = async (id, text, setText, setTodo, setisUpdate, setId) => {
+    await axios.put(`${url}/update/${id}`, { text })
+    setText('')
+    getAllTodo(setTodo)
+    setId('')
+    setisUpdate(false)
+
+}
+
+export { getAllTodo, saveTodo, deleteTodo, updateTodo } 
+
+
+Backend Logic:- 
+
+// const TodoSchema = require('../SchemaModel/TodoModel')
+
+// module.exports.getTodos = async (req, res) => {
+
+//     const data = await TodoSchema.find()
+//     res.send(data)
+
+// }
+
+// module.exports.saveTodos = async (req, res) => {
+//     const { text } = req.body;
+//     const data = await TodoSchema.create({ text })
+//     res.send(data)
+// }
+
+
+
+
+
+
+
+
+const TodoSchema = require('../SchemaModel/TodoModel')
+
+module.exports.getTodos = async (req,res) =>{
+    const data = await TodoSchema.find()
+    res.send(data)
+}
+
+module.exports.saveTodos = async (req,res) =>{
+    const {text} = req.body
+    const data = await TodoSchema.create({text})
+    res.send({
+        message:"Data added Successfully",
+        Todos:data
+    })
+}
+
+module.exports.updateTodos = async (req,res) =>{
+    const {id} = req.params
+    const {text} = req.body
+    const data = await TodoSchema.findByIdAndUpdate(id,{text:text})
+
+    res.send({ 
+        message:"Data updated Successfully",
+        Todos:text
+    })
+}
+
+module.exports.deleteTodo = async(req,res) =>{
+    const {id} = req.params
+    const data = await TodoSchema.findByIdAndDelete(id)
+     res.send({ 
+        message:"Data Deleted Successfully",
+        Todos:data
+    })
+}
+
+
+
+
+
